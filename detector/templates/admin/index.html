@@ -1,0 +1,91 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<div class="admin-dashboard">
+  <div class="dash-header">
+    <div>
+      <h1>Security Operations Dashboard</h1>
+      <p>Monitor datasets, training status, and model health.</p>
+    </div>
+    <div class="dash-actions">
+      {% if request.user.is_superuser %}
+        <button class="btn-primary" id="train-model-btn" data-url="{{ dashboard.train_url }}">
+          Train Model
+        </button>
+      {% endif %}
+      <span class="status-pill" id="training-status-pill">Status: {{ dashboard.training_status.status|default:"IDLE" }}</span>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="stat-label">Total Datasets</span>
+      <span class="stat-value">{{ dashboard.datasets_count }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Last Training</span>
+      <span class="stat-value">{{ dashboard.last_training_at|default:"-" }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Active Model</span>
+      <span class="stat-value">{{ dashboard.model_type }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Accuracy / F1</span>
+      <span class="stat-value">
+        {% if dashboard.accuracy %}{{ dashboard.accuracy|floatformat:4 }}{% else %}-{% endif %}
+        /
+        {% if dashboard.f1 %}{{ dashboard.f1|floatformat:4 }}{% else %}-{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="panel-header">
+      <h2>Model Performance</h2>
+      <p>Latest ROC curve preview</p>
+    </div>
+    <div class="panel-body">
+      {% if dashboard.roc_curve_exists %}
+        <img src="{{ dashboard.roc_curve_url }}" alt="ROC Curve" class="chart-image"/>
+      {% else %}
+        <div class="placeholder">No ROC curve available yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="panel-header">
+      <h2>Training Logs</h2>
+      <p>Latest training output (tail).</p>
+    </div>
+    <div class="panel-body">
+      <pre class="log-tail" id="training-log-tail">No logs yet.</pre>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="panel-header">
+      <h2>Model Artifacts</h2>
+      <p>Current artifact availability</p>
+    </div>
+    <div class="panel-body">
+      <ul class="artifact-list">
+        <li>Model Weights: <strong>{{ dashboard.artifacts.model|yesno:"Available,Missing" }}</strong></li>
+        <li>Vocabulary: <strong>{{ dashboard.artifacts.vocab|yesno:"Available,Missing" }}</strong></li>
+        <li>Config: <strong>{{ dashboard.artifacts.config|yesno:"Available,Missing" }}</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  {{ block.super }}
+</div>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script>
+    window.ADMIN_TRAIN_STATUS_URL = "{{ dashboard.status_url }}";
+  </script>
+{% endblock %}

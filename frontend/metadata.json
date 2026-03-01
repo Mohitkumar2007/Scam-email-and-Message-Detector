@@ -1,0 +1,5 @@
+{
+  "name": "PhishGuard: Scam & Phishing Detector",
+  "description": "Analyze suspicious emails for phishing attempts, scams, and malicious intent using AI-powered security analysis.",
+  "requestFramePermissions": []
+}

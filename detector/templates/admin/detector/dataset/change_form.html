@@ -1,0 +1,21 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block after_related_objects %}
+  {{ block.super }}
+  <div class="warning-banner">
+    Upload only trusted CSV files. Large or malformed files can impact training reliability.
+  </div>
+  <div class="dataset-preview" id="dataset-preview">
+    <div class="panel-header">
+      <h2>CSV Preview</h2>
+      <p>First 5 rows will appear here before saving.</p>
+    </div>
+    <div class="panel-body">
+      <div class="placeholder">Upload a CSV to preview.</div>
+      <div class="preview-table-wrapper hidden">
+        <table class="preview-table" id="preview-table"></table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

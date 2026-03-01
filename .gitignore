@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Django/SQLite
+db.sqlite3
+*.sqlite3
+
+# Data/Artifacts
+datasets/
+models/
+logs/
+reports/
+
+# Node/Vite
+frontend/node_modules/
+frontend/dist/
+
+# Env files
+.env
+.env.*
+frontend/.env
+frontend/.env.*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp

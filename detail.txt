@@ -1,0 +1,137 @@
+Scam Detecting AI — Project Details (Deep Overview)
+
+1) Purpose and scope
+- This repository is a phishing/scam email detection system with:
+  - A PyTorch text model for classification.
+  - A Django backend (API + admin panel).
+  - A React frontend that calls the Django API.
+- Primary workflow:
+  1) Upload datasets (CSV) via Django admin (stored in datasets/).
+  2) Train a PyTorch model on all CSVs in datasets/.
+  3) Serve predictions through Django API for the React UI.
+
+2) Tech stack
+- Backend: Django 5.x
+- ML: PyTorch (LSTM or Transformer options)
+- Frontend: React (Vite)
+- Data: CSV files in datasets/
+- Storage: Local file system for model artifacts and uploads
+
+3) Directory structure
+- detector/
+  - models.py: Dataset model for admin uploads.
+  - admin.py: Admin registration for Dataset.
+  - views.py: Prediction endpoints (api_predict, api_analyze) and Django UI.
+  - urls.py: Routes to index + API endpoints.
+  - text_utils.py: Text cleaning (strip URLs, HTML).
+  - templates/admin/base_site.html: Admin UI branding.
+  - static/admin/custom.css: Admin theme styling.
+- ml/
+  - train_model.py: Main training script (LSTM/Transformer options).
+  - text_model.py: Tokenizer, vocab, and model definitions.
+  - __init__.py
+- scam_detector/
+  - settings.py: Django settings (CORS, model artifact paths, media).
+  - urls.py: root URL config + media in DEBUG.
+- frontend/
+  - Vite React app (UI)
+  - src/services/gemini.ts (now calls Django API instead of Gemini).
+- datasets/
+  - CSV datasets (admin uploads are stored here).
+- models/
+  - torch_model.pt (PyTorch weights)
+  - vocab.json
+  - model_config.json
+- reports/
+  - confusion_matrix.csv
+  - roc_curve.csv
+  - roc_curve.png (if matplotlib available)
+- logs/
+  - training_metrics.jsonl
+
+4) Model training (ml/train_model.py)
+- Default behavior: trains on all CSV files in datasets/ when --data or --data-dir is not specified.
+- Supports 2 model types:
+  - LSTM classifier (default)
+  - Transformer encoder (optional)
+- Tokenization: regex word tokens, lowercased.
+- Vocab:
+  - build_vocab from training data only.
+  - Special tokens: <pad>=0, <unk>=1.
+  - max_vocab and min_freq configurable.
+- Input preparation:
+  - Clean text (remove HTML tags, normalize URLs, collapse whitespace).
+  - Tokenize, convert to ids, pad/truncate to max_len.
+- Training:
+  - Binary classification (BCEWithLogitsLoss).
+  - Adam optimizer.
+  - Validation split from training set (configurable).
+  - Early stopping with patience.
+- Evaluation:
+  - Accuracy, F1, full classification_report.
+  - Confusion matrix + ROC curve exported to reports/.
+- Output artifacts:
+  - models/torch_model.pt (state dict)
+  - models/vocab.json (token-to-id)
+  - models/model_config.json (model hyperparams and type)
+
+5) Inference (Django)
+- detector/views.py
+  - _load_artifacts loads:
+    - torch_model.pt
+    - vocab.json
+    - model_config.json
+  - Model type is read from model_config.json:
+    - "lstm" -> TextClassifier
+    - "transformer" -> TransformerClassifier
+  - Text is cleaned, tokenized, encoded to ids, then passed to model.
+  - Probability computed via sigmoid(logits).
+  - API responses:
+    - /api/predict: returns label + probability
+    - /api/analyze: returns structured data for frontend UI
+      (riskLevel, summary, redFlags, detailedAnalysis, recommendations, label, probability)
+
+6) Dataset management (Django admin)
+- detector/models.py defines Dataset with:
+  - name (optional; auto-filled from filename)
+  - file (CSV only)
+  - uploaded_at
+- Admin panel:
+  - Upload new datasets.
+  - Delete datasets (file removed from disk).
+- Uploaded files are stored under datasets/ via MEDIA settings.
+
+7) Frontend (React)
+- frontend/src/services/gemini.ts now calls Django API:
+  - POST {subject, body} -> /api/analyze
+  - Uses VITE_API_URL environment variable (default http://localhost:8000)
+- UI displays risk summary, red flags, recommendations, and markdown analysis.
+
+8) Settings and environment
+- Django settings (scam_detector/settings.py):
+  - MODEL_PATH: models/torch_model.pt
+  - VOCAB_PATH: models/vocab.json
+  - CONFIG_PATH: models/model_config.json
+  - MEDIA_ROOT: project root; MEDIA_URL: /media/
+  - CORS enabled (and allow-all in DEBUG to simplify dev)
+- Frontend:
+  - .env.local should contain:
+    VITE_API_URL=http://127.0.0.1:8000
+
+9) Typical workflows
+- Train model on all datasets:
+  - python ml/train_model.py --bidirectional --val-split 0.1 --patience 2
+- Train Transformer:
+  - python ml/train_model.py --model transformer --val-split 0.1 --patience 2
+- Run backend:
+  - python manage.py runserver
+- Run frontend:
+  - cd frontend
+  - npm install
+  - npm run dev
+
+10) Notes for ChatGPT
+- The project has moved from sklearn to PyTorch.
+- Inference must load torch artifacts (not joblib).
+- The frontend expects a structured JSON response (not raw label only).
+- Admin uploads should land in datasets/ so training can pick them up.
