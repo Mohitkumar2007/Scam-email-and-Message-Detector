@@ -54,7 +54,9 @@ Reports are exported to `reports\`:
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/` and paste an email or message.
+Admin panel is at `http://127.0.0.1:8000/`.
+
+The app UI (email/message analyzer) is at `http://127.0.0.1:8000/app/`.
 
 ## Run frontend + backend (single command, Windows)
 
@@ -80,7 +82,7 @@ python manage.py createsuperuser
 ```
 
 2. Open the admin panel:
-`http://127.0.0.1:8000/admin/`
+`http://127.0.0.1:8000/`
 
 3. Upload or delete CSVs under **Datasets**. Files are saved into `datasets/`.
 
@@ -112,3 +114,7 @@ Frontend: `http://localhost:3000/`
 docker build -f Dockerfile.single -t scam-detector-single .
 docker run --rm -p 8000:8000 -p 3000:3000 scam-detector-single
 ```
+
+Admin panel: `http://localhost:8000/`  
+App UI: `http://localhost:8000/app/`  
+Frontend static build: `http://localhost:3000/`
