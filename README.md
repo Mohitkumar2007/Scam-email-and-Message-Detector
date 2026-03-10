@@ -203,6 +203,3 @@ docker run --rm -p 8000:8000 -p 3000:3000 phishguard
 - Training metrics are richer after newer training runs because the project now logs hyperparameters, split sizes, and artifact metadata.
 - If older metrics were generated before the new logging format, some admin dashboard fields may show `-` until the model is trained again.
 
-## License
-
-Add your preferred license before publishing if you want others to reuse the code.
