@@ -8,21 +8,22 @@ interface TabsProps {
 
 export function Tabs({ tabs, active, onChange }: TabsProps) {
   return (
-    <div className="flex gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-1">
+    <div className="surface-soft flex flex-wrap gap-2 rounded-2xl p-1.5">
       {tabs.map((tab) => {
         const isActive = tab === active;
+
         return (
           <button
             key={tab}
             onClick={() => onChange(tab)}
-            className={`relative px-4 py-2 text-sm rounded-lg ${
-              isActive ? "text-cyan-100" : "text-slate-400"
+            className={`relative rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              isActive ? "text-[var(--text-strong)]" : "text-[var(--text-muted)] hover:text-[var(--text-soft)]"
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId="tab-pill"
-                className="absolute inset-0 bg-cyan-500/20 rounded-lg border border-cyan-500/30"
+                className="absolute inset-0 rounded-xl border border-cyan-300/20 bg-cyan-300/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
               />
             )}
             <span className="relative z-10">{tab}</span>

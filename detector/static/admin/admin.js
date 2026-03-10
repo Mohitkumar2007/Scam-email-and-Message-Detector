@@ -51,7 +51,16 @@
   const statusUrl = window.ADMIN_TRAIN_STATUS_URL;
   if (statusUrl) {
     const statusPill = document.getElementById("training-status-pill");
+    const statusMessage = document.getElementById("training-status-message");
     const logTail = document.getElementById("training-log-tail");
+    const applyStatusTone = (status) => {
+      if (!statusPill) return;
+      statusPill.classList.remove("is-running", "is-completed", "is-failed");
+      const normalized = String(status || "IDLE").toUpperCase();
+      if (normalized === "RUNNING") statusPill.classList.add("is-running");
+      if (normalized === "COMPLETED") statusPill.classList.add("is-completed");
+      if (normalized === "FAILED") statusPill.classList.add("is-failed");
+    };
     const poll = async () => {
       try {
         const res = await fetch(statusUrl);
@@ -59,6 +68,10 @@
         if (statusPill) {
           statusPill.textContent = `Status: ${data.status || "IDLE"}`;
         }
+        if (statusMessage) {
+          statusMessage.textContent = data.message || "Ready for the next training cycle.";
+        }
+        applyStatusTone(data.status);
         if (logTail && Array.isArray(data.log_tail)) {
           logTail.textContent = data.log_tail.join("\n") || "No logs yet.";
         }

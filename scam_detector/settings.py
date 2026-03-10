@@ -74,6 +74,12 @@ CORS_ALLOWED_ORIGINS = [
     'http://0.0.0.0:3000',
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    os.getenv('FRONTEND_ORIGIN', 'http://localhost:3000'),
+    'http://127.0.0.1:3000',
+    'http://0.0.0.0:3000',
+]
+
 if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 

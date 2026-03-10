@@ -1,24 +1,70 @@
 import { motion } from "motion/react";
 
+import { GlassCard } from "./GlassCard";
+
+function SkeletonBlock({ className }: { className: string }) {
+  return (
+    <motion.div
+      className={`rounded-2xl bg-[var(--surface-strong)] ${className}`}
+      animate={{ opacity: [0.45, 0.9, 0.45] }}
+      transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+    />
+  );
+}
+
 export function LoadingState() {
   return (
-    <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-8 min-h-[420px] flex flex-col items-center justify-center text-center">
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 1.4, ease: "linear" }}
-        className="w-16 h-16 rounded-full border-4 border-cyan-400/40 border-t-cyan-300"
-      />
-      <h3 className="mt-6 text-lg font-semibold text-slate-100">AI Threat Analysis in Progress</h3>
-      <p className="text-sm text-slate-400 mt-2 max-w-md">
-        Parsing linguistic markers, inspecting social engineering patterns, and scoring risk.
-      </p>
-      <div className="mt-6 w-full max-w-sm h-2 rounded-full bg-slate-800 overflow-hidden">
+    <GlassCard className="min-h-[680px] p-6 sm:p-7">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-faint text-xs font-medium uppercase tracking-[0.24em]">
+            AI analysis results
+          </p>
+          <h3 className="text-strong mt-2 text-2xl font-semibold">Running phishing scan</h3>
+          <p className="text-muted mt-2 text-sm">
+            Inspecting threat language, urgency signals, and behavioral anomalies.
+          </p>
+        </div>
         <motion.div
-          className="h-full bg-gradient-to-r from-cyan-500 to-blue-500"
-          animate={{ x: ["-100%", "100%"] }}
-          transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
+          className="h-11 w-11 rounded-full border border-cyan-300/25 border-t-cyan-200"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
         />
       </div>
-    </div>
+
+      <div className="mt-8 grid gap-4 xl:grid-cols-[1.1fr,0.9fr]">
+        <div className="surface-soft rounded-[28px] p-5">
+          <SkeletonBlock className="h-4 w-32" />
+          <SkeletonBlock className="mt-4 h-12 w-40" />
+          <SkeletonBlock className="mt-6 h-4 w-full" />
+          <SkeletonBlock className="mt-2 h-4 w-10/12" />
+          <SkeletonBlock className="mt-6 h-4 w-full rounded-full" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <SkeletonBlock className="h-28 w-full" />
+            <SkeletonBlock className="h-28 w-full" />
+            <SkeletonBlock className="h-28 w-full" />
+          </div>
+        </div>
+
+        <div className="surface-soft rounded-[28px] p-5">
+          <SkeletonBlock className="h-4 w-28" />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <SkeletonBlock className="h-8 w-24 rounded-full" />
+            <SkeletonBlock className="h-8 w-20 rounded-full" />
+            <SkeletonBlock className="h-8 w-28 rounded-full" />
+          </div>
+          <SkeletonBlock className="mt-6 h-36 w-full" />
+        </div>
+      </div>
+
+      <div className="surface-soft mt-6 rounded-[28px] p-5">
+        <div className="flex gap-2">
+          <SkeletonBlock className="h-10 w-28" />
+          <SkeletonBlock className="h-10 w-32" />
+          <SkeletonBlock className="h-10 w-36" />
+        </div>
+        <SkeletonBlock className="mt-5 h-48 w-full" />
+      </div>
+    </GlassCard>
   );
 }

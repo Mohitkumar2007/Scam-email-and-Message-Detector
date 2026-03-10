@@ -3,81 +3,216 @@
 
 {% block content %}
 <div class="admin-dashboard">
-  <div class="dash-header">
-    <div>
-      <h1>Security Operations Dashboard</h1>
-      <p>Monitor datasets, training status, and model health.</p>
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="eyebrow">Model Command Center</span>
+      <h1>Post-training intelligence for your phishing detection model.</h1>
+      <p>
+        Review performance, dataset coverage, architecture settings, artifact health, and
+        evaluation signals from the latest training run in one place.
+      </p>
+      <div class="hero-meta">
+        <span class="meta-pill">Active model: {{ dashboard.model_type }}</span>
+        <span class="meta-pill">Last run: {{ dashboard.last_training_display }}</span>
+        <span class="meta-pill">Samples: {{ dashboard.num_samples_display }}</span>
+      </div>
     </div>
-    <div class="dash-actions">
-      {% if request.user.is_superuser %}
-        <button class="btn-primary" id="train-model-btn" data-url="{{ dashboard.train_url }}">
-          Train Model
-        </button>
-      {% endif %}
-      <span class="status-pill" id="training-status-pill">Status: {{ dashboard.training_status.status|default:"IDLE" }}</span>
-    </div>
-  </div>
 
-  <div class="stat-grid">
-    <div class="stat-card">
-      <span class="stat-label">Total Datasets</span>
-      <span class="stat-value">{{ dashboard.datasets_count }}</span>
+    <div class="hero-actions">
+      <div class="training-state-card">
+        <div class="state-row">
+          <span class="state-label">Training status</span>
+          <span class="status-pill" id="training-status-pill">Status: {{ dashboard.training_status.status|default:"IDLE" }}</span>
+        </div>
+        <p class="state-message" id="training-status-message">
+          {{ dashboard.training_status.message|default:"Ready for the next training cycle." }}
+        </p>
+        {% if request.user.is_superuser %}
+          <button class="btn-primary" id="train-model-btn" data-url="{{ dashboard.train_url }}">
+            Train Model
+          </button>
+        {% endif %}
+      </div>
     </div>
-    <div class="stat-card">
-      <span class="stat-label">Last Training</span>
-      <span class="stat-value">{{ dashboard.last_training_at|default:"-" }}</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-label">Active Model</span>
-      <span class="stat-value">{{ dashboard.model_type }}</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-label">Accuracy / F1</span>
-      <span class="stat-value">
-        {% if dashboard.accuracy %}{{ dashboard.accuracy|floatformat:4 }}{% else %}-{% endif %}
-        /
-        {% if dashboard.f1 %}{{ dashboard.f1|floatformat:4 }}{% else %}-{% endif %}
-      </span>
-    </div>
-  </div>
+  </section>
 
-  <div class="chart-panel">
+  <section class="metrics-section">
+    <div class="section-heading">
+      <h2>Performance Snapshot</h2>
+      <p>Core indicators from the latest held-out evaluation run.</p>
+    </div>
+    <div class="metric-grid metric-grid-four">
+      {% for card in dashboard.metric_cards %}
+        <article class="metric-card tone-{{ card.tone }}">
+          <span class="metric-label">{{ card.label }}</span>
+          <strong class="metric-value">{{ card.value }}</strong>
+          <p class="metric-hint">{{ card.hint }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="two-column-grid">
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Model Blueprint</h2>
+          <p>Architecture, token budget, and representation choices.</p>
+        </div>
+      </div>
+      <div class="panel-body spec-grid">
+        {% for item in dashboard.model_specs %}
+          <div class="spec-item">
+            <span class="spec-label">{{ item.label }}</span>
+            <span class="spec-value">{{ item.value }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Training Configuration</h2>
+          <p>Controls used to produce the current model state.</p>
+        </div>
+      </div>
+      <div class="panel-body spec-grid">
+        {% for item in dashboard.training_specs %}
+          <div class="spec-item">
+            <span class="spec-label">{{ item.label }}</span>
+            <span class="spec-value">{{ item.value }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="two-column-grid">
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Evaluation Matrix</h2>
+          <p>Confusion matrix signals from {{ dashboard.total_evaluated }} evaluated emails.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="metric-grid metric-grid-four compact">
+          {% for card in dashboard.confusion_cards %}
+            <article class="metric-card tone-{{ card.tone }}">
+              <span class="metric-label">{{ card.label }}</span>
+              <strong class="metric-value">{{ card.value }}</strong>
+              <p class="metric-hint">{{ card.hint }}</p>
+            </article>
+          {% endfor %}
+        </div>
+        <div class="metric-grid metric-grid-four compact">
+          {% for card in dashboard.evaluation_cards %}
+            <article class="metric-card tone-{{ card.tone }}">
+              <span class="metric-label">{{ card.label }}</span>
+              <strong class="metric-value">{{ card.value }}</strong>
+              <p class="metric-hint">{{ card.hint }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>ROC Curve</h2>
+          <p>Class-separation view for the latest trained model.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        {% if dashboard.roc_curve_exists %}
+          <img src="{{ dashboard.roc_curve_url }}" alt="ROC Curve" class="chart-image"/>
+        {% else %}
+          <div class="placeholder">No ROC curve available yet.</div>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+
+  <section class="two-column-grid">
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Dataset Coverage</h2>
+          <p>Files used in training and the uploaded dataset inventory.</p>
+        </div>
+      </div>
+      <div class="panel-body panel-stack">
+        <div>
+          <span class="mini-heading">Training datasets</span>
+          <div class="pill-cloud">
+            {% for dataset in dashboard.datasets_used %}
+              <span class="info-pill">{{ dataset }}</span>
+            {% empty %}
+              <span class="placeholder">No training datasets recorded yet.</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <span class="mini-heading">Uploaded inventory</span>
+          <div class="inventory-list">
+            {% for dataset in dashboard.dataset_inventory %}
+              <div class="inventory-item">
+                <div>
+                  <strong>{{ dataset.name }}</strong>
+                  <span>{{ dataset.file }}</span>
+                </div>
+                <div class="inventory-meta">
+                  <span>{{ dataset.size }}</span>
+                  <span>{{ dataset.uploaded_at }}</span>
+                </div>
+              </div>
+            {% empty %}
+              <div class="placeholder">No datasets uploaded yet.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Artifact Registry</h2>
+          <p>Availability and freshness of the generated training outputs.</p>
+        </div>
+      </div>
+      <div class="panel-body artifact-grid">
+        {% for item in dashboard.artifacts %}
+          <div class="artifact-card {% if item.exists %}is-ready{% else %}is-missing{% endif %}">
+            <div class="artifact-top">
+              <strong>{{ item.label }}</strong>
+              <span class="artifact-badge">{% if item.exists %}Ready{% else %}Missing{% endif %}</span>
+            </div>
+            <span class="artifact-path">{{ item.path }}</span>
+            <div class="artifact-meta">
+              <span>Size: {{ item.size }}</span>
+              <span>Updated: {{ item.modified_at }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <article class="chart-panel">
     <div class="panel-header">
-      <h2>Model Performance</h2>
-      <p>Latest ROC curve preview</p>
-    </div>
-    <div class="panel-body">
-      {% if dashboard.roc_curve_exists %}
-        <img src="{{ dashboard.roc_curve_url }}" alt="ROC Curve" class="chart-image"/>
-      {% else %}
-        <div class="placeholder">No ROC curve available yet.</div>
-      {% endif %}
-    </div>
-  </div>
-
-  <div class="chart-panel">
-    <div class="panel-header">
-      <h2>Training Logs</h2>
-      <p>Latest training output (tail).</p>
+      <div>
+        <h2>Training Logs</h2>
+        <p>Live tail of the most recent training job.</p>
+      </div>
     </div>
     <div class="panel-body">
       <pre class="log-tail" id="training-log-tail">No logs yet.</pre>
     </div>
-  </div>
-
-  <div class="chart-panel">
-    <div class="panel-header">
-      <h2>Model Artifacts</h2>
-      <p>Current artifact availability</p>
-    </div>
-    <div class="panel-body">
-      <ul class="artifact-list">
-        <li>Model Weights: <strong>{{ dashboard.artifacts.model|yesno:"Available,Missing" }}</strong></li>
-        <li>Vocabulary: <strong>{{ dashboard.artifacts.vocab|yesno:"Available,Missing" }}</strong></li>
-        <li>Config: <strong>{{ dashboard.artifacts.config|yesno:"Available,Missing" }}</strong></li>
-      </ul>
-    </div>
-  </div>
+  </article>
 
   {{ block.super }}
 </div>
