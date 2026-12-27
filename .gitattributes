@@ -1,0 +1,3 @@
+*.sh text eol=lf
+models/torch_model.pt binary
+models/*.json text eol=lf

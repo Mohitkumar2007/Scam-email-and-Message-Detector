@@ -1,0 +1,1 @@
+{"model_type": "lstm", "max_len": 300, "embedding_dim": 128, "hidden_dim": 128, "num_layers": 2, "bidirectional": false, "dropout": 0.3, "num_heads": 4, "ff_dim": 256}

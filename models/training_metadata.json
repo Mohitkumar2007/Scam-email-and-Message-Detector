@@ -1,0 +1,127 @@
+{
+  "trained_at_utc": "2026-12-27T06:42:33.157916+00:00",
+  "model_type": "lstm",
+  "label_mapping": {
+    "0": "Safe",
+    "1": "Phishing / Scam"
+  },
+  "dataset_preparation": {
+    "sources": [
+      {
+        "file": "datasets/CEAS_08.csv",
+        "rows": 39154,
+        "sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074"
+      },
+      {
+        "file": "datasets/Enron.csv",
+        "rows": 29767,
+        "sha256": "99933d3233510cf5dc2ee7768ddc609425cb8002bf5d7691d9a7157ffa5fd318"
+      },
+      {
+        "file": "datasets/Ling.csv",
+        "rows": 2859,
+        "sha256": "c133792260f18b251e9377b9cb31bef226322af6dc0d79841f61c67489929eca"
+      },
+      {
+        "file": "datasets/Nazario.csv",
+        "rows": 1565,
+        "sha256": "b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184"
+      },
+      {
+        "file": "datasets/Nigerian_Fraud.csv",
+        "rows": 3332,
+        "sha256": "f5d6930763cae6feeae6484131c79655a7440abbb97d6f51eab757aea4e6ab4b"
+      },
+      {
+        "file": "datasets/SpamAssasin.csv",
+        "rows": 5809,
+        "sha256": "3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e"
+      },
+      {
+        "file": "datasets/phishing_email.csv",
+        "rows": 82486,
+        "sha256": "73a5c5410baf46ed69517fedfd37910f2e93777dc504b73ea483bc16be3a69d1"
+      }
+    ],
+    "raw_rows": 164972,
+    "empty_rows": 1,
+    "duplicate_rows": 5574,
+    "conflicting_unique_texts": 0,
+    "usable_unique_rows": 159397,
+    "labels": {
+      "1": 80949,
+      "0": 78448
+    },
+    "normalization": "existing detector.text_utils.clean_text; exact duplicate normalized text removed; all conflicting-label texts excluded; originals unchanged"
+  },
+  "split": {
+    "num_samples": 159397,
+    "train_samples": 114765,
+    "validation_samples": 12752,
+    "test_samples": 31880
+  },
+  "split_method": "Stratified random split: 20% test, then 10% of remaining data for validation; random_state=42",
+  "training": {
+    "epochs": 1,
+    "batch_size": 64,
+    "val_split": 0.1,
+    "patience": 2,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "max_vocab": 30000,
+    "min_freq": 2
+  },
+  "config": {
+    "model_type": "lstm",
+    "max_len": 300,
+    "embedding_dim": 128,
+    "hidden_dim": 128,
+    "num_layers": 2,
+    "bidirectional": false,
+    "dropout": 0.3,
+    "num_heads": 4,
+    "ff_dim": 256,
+    "vocab_size": 30000
+  },
+  "test_metrics": {
+    "accuracy": 0.9504705144291091,
+    "phishing_class_f1": 0.9523349533613065,
+    "roc_auc": 0.9831164419018734,
+    "confusion_matrix": {
+      "row_labels": [
+        0,
+        1
+      ],
+      "column_labels": [
+        0,
+        1
+      ],
+      "values": [
+        [
+          14527,
+          1163
+        ],
+        [
+          416,
+          15774
+        ]
+      ]
+    }
+  },
+  "evaluation_scope": "Random split of supplied datasets after exact normalized-text deduplication. No independent external evaluation; near duplicates were not removed.",
+  "django_api_smoke_test_passed": true,
+  "artifacts": {
+    "models/torch_model.pt": {
+      "bytes": 16421830,
+      "sha256": "318eb4d23ae6e7623e0aa071a27b3da4ff3bb71e2521da21e9e1241723a65534"
+    },
+    "models/vocab.json": {
+      "bytes": 528051,
+      "sha256": "59a26e358a5288a9a523727c458073ce8b85d15759a953f44d4677ae128d6f5f"
+    },
+    "models/model_config.json": {
+      "bytes": 167,
+      "sha256": "ad62341ef91eb17abe2d7ee3a6a532cc94bc35eb1ac537e837d5a4b08d1df765"
+    }
+  }
+}

@@ -29,7 +29,10 @@ COPY . /app
 COPY --from=frontend-build /app/dist /app/frontend_dist
 
 COPY start-single.sh /app/start-single.sh
-RUN chmod +x /app/start-single.sh
+RUN sed -i 's/\r$//' /app/start-single.sh \
+    && chmod 755 /app/start-single.sh \
+    && /bin/sh -n /app/start-single.sh \
+    && test -f /app/manage.py
 
 EXPOSE 8000 3000
 

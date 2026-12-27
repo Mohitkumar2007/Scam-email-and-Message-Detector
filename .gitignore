@@ -9,7 +9,11 @@ db.sqlite3
 
 # Data/Artifacts
 datasets/
-models/
+models/*
+!models/torch_model.pt
+!models/vocab.json
+!models/model_config.json
+!models/training_metadata.json
 logs/
 reports/
 

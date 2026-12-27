@@ -16,7 +16,11 @@ RUN pip install --no-cache-dir -r /app/requirements-docker.txt
 COPY . /app
 
 COPY start-backend.sh /app/start-backend.sh
-RUN chmod +x /app/start-backend.sh
+# Normalize Windows checkouts too; chmod alone cannot fix a CRLF shebang.
+RUN sed -i 's/\r$//' /app/start-backend.sh \
+    && chmod 755 /app/start-backend.sh \
+    && /bin/sh -n /app/start-backend.sh \
+    && test -f /app/manage.py
 
 EXPOSE 8000
 
